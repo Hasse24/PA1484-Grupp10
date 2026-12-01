@@ -1,62 +1,14 @@
-# TrafficAPP – Group 10 (PA1484)
-
-A public transport departure board for Karlskrona, running on the LilyGO T4-S3 (ESP32-S3) with MicroPython and LVGL.
+# PA1484 – Software Development:  Project (Template)
 
 **Group:** Hasan Suleiman, Pontus Nordenfors, Ali Agha, Wassim Akkkash, Hazem Alesa
 
-## Features
+## Introduction
 
-| Screen | What it does |
-|---|---|
-| Start | Project name, version, group number and member names (US1.1) |
-| Departures | Up to 5 live departures with type, minutes left, time, line, destination and delay/cancelled (US1.2B), filtered by transport type. Updates automatically every 60 s (US4.1) |
-| Settings | Transport type filter (US3.3), search and choose stop (US3.2C), set as default and restore default (US3.4, US3.5), manual reload (US4.2B), Wi-Fi and API status (US4.3), journey planner (US5.1–US5.3B) |
-
-Swipe left and right to move between the screens (US2.1).
-
-## Project structure (`project/`)
-
-| File | Purpose |
-|---|---|
-| `main.py` | Starts the board, builds the three screens, connects to Wi-Fi and starts the 60 s refresh timer |
-| `pages/start_screen.py` | Start screen and the Swedish fonts |
-| `pages/departure_screen.py` | Departure table and filtering |
-| `pages/setting_screen.py` | Settings, stop search and the journey planner |
-| `trafiklab_api.py` | HTTP requests to Trafiklab Realtime (departures) and ResRobot (journeys) |
-| `trafiklab_data.py` | Converts the API responses into rows and text for the screen |
-| `fetch_data.py` | Connects the API to the screen and updates the API status |
-| `stations.json` | Stops in Karlskrona (name and id) |
-| `default_*.json`, `selected_*.json` | Saved default and current stop and filter |
-
-## Secrets
-
-Copy `project/secrets_example.py` to `project/secrets.py` and fill in `WIFI_SSID`, `WIFI_PASSWORD`, `API_KEY` (Trafiklab Realtime) and `RESROBOT_API_KEY` (Trafiklab ResRobot v2.1). `secrets.py` is excluded by `.gitignore` and must never be committed.
-
-## Data source
-
-Departure and journey data come from [Trafiklab](https://www.trafiklab.se) (Trafiklab Realtime APIs and ResRobot). The application shows this attribution on the departure screen and in the journey result (NF3).
-
-## Quality assurance
-
-See [TESTING.md](TESTING.md) for test levels, the test checklist and the code review process (NF5).
-
----
-
-# ESP32-T4-S3-MicroPython-Template
-
-Welcome to the lab using the ESP32-T4-S3 LilyGO!
-
-This repository serves as a foundation for software engineering projects aimed at the ESP32 hardware.
-This document will guide you through the setup process and help you prepare to work with your ESP32 hardware.
-
-The supplied firmware already contains MicroPython and LVGL. You write Python;
-you do not compile MicroPython, LVGL, or a GUI library.
-
----
+This is the source code for an ESP32-based display application. It displays real-time public transport information and allows users to plan journeys. The application runs on an ESP32 with a touchscreen and is developed using PlatformIO. It integrates two APIs, one from Trafiklab, where real-time traffic data is collected, and one from ResRobot, which is used for journey planning. The purpose of the system is to provide users with quick and easy access to public transport information without having to use their phones.
 
 # How to get started
 
-The student workflow works on Windows, Linux, and macOS. The first PlatformIO
+The workflow works on Windows, Linux, and macOS. The first PlatformIO
 setup can take several minutes while tools are installed.
 
 ## PlatformIO
@@ -92,7 +44,8 @@ sudo usermod -aG dialout $USER   # or uucp
 
 Log out and back in for the group change to take effect.
 
-## How to run the program
+
+## Building and running
 
 1. Open the locally cloned repository with Visual Studio Code
     * If the "Do you trust the authors of the files in this folder?" dialog appears, click on "Yes, I trust the authors"
@@ -107,31 +60,27 @@ Once the board has firmware on it, **Flash Python application** is faster for
 everyday work: it writes only your `project/` files and leaves the firmware
 alone.
 
-![PlatformIO tasks for this project](./assets/screenshot.png)
-
----
-
 # What to add where
 
 Your code belongs in the `/project` folder. The only place you should add, change, or remove things from is the [**/project**](project/main.py) folder. Changing anything else might break the code and cause a lot of headaches for all involved parties.
 
 ## How to connect to Wi-Fi
 
-The T4-S3 has built-in Wi-Fi, but it cannot connect to eduroam. Use another
-network or a phone hotspot.
+The T4-S3 has built-in Wi-Fi. Copy the `project/secrets_example.py` file to `project/secrets.py`, then set your SSID (network name) and password. The `project/secrets.py` file is excluded from version control by the supplied .gitignore. Make sure to store your credentials in this file and never commit real credentials to GitHub.
 
-Add or modify the `project/secrets.py` file, then set the SSID
-(network name) and password.
-
-```python
+```
 WIFI_SSID      = "SSID"
 WIFI_PASSWORD  = "PWD"
 ```
 
-Never commit real credentials to GitHub. `project/secrets.py` is excluded by
-the supplied `.gitignore`.
+## Get API keys
 
----
+In order for the real-time public transport data and journey planner to work, you need two API keys. Create an account on the Trafiklab Developer Portal and request one API key for Trafiklab Realtime APIs and one for ResRobot v2.1. Once you have obtained both API keys, add them to your `project/secrets.py` file:
+
+```
+API_KEY = ""
+RESROBOT_API_KEY = ""
+```
 
 # Troubleshooting
 
@@ -185,3 +134,4 @@ baud and also stored as `/debug.log` on the device.
 ## LilyGo tutorial
 
 Visit LilyGO [link](https://github.com/Xinyuan-LilyGO/LilyGo-AMOLED-Series)
+

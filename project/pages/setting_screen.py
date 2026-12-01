@@ -40,8 +40,8 @@ class SettingsPage:
 
         # US4.2B: manual refresh of the departure data from the settings screen
         self.reload_button = lv.button(parent)
-        self.reload_button.set_size(110, 36)
-        self.reload_button.set_pos(20, 4)
+        self.reload_button.set_size(120, 50)
+        self.reload_button.set_pos(30, 10)
         self.reload_button.set_style_bg_color(lv.color_hex(0x192A43), 0)
         reload_label = lv.label(self.reload_button)
         reload_label.set_text("Reload")
@@ -195,6 +195,10 @@ class SettingsPage:
         self.station_page = lv.obj(self.parent)
         self.station_page.set_size(600, 450)
         self.station_page.set_pos(0, 0)
+        # Keep the fixed layout inside the 600 x 450 display.
+        self.station_page.set_style_pad_all(0, 0)
+        self.station_page.set_style_border_width(0, 0)
+        self.station_page.remove_flag(lv.obj.FLAG.SCROLLABLE)
         self.station_page.set_style_bg_color(
             lv.color_hex(0x0B1423), 0
         )
@@ -216,14 +220,14 @@ class SettingsPage:
 
         self.station_dropdown.set_options("\n".join(names))
         self.station_dropdown.set_size(510, 48)
-        self.station_dropdown.set_pos(30, 110)
+        self.station_dropdown.set_pos(30, 120)
         self.station_dropdown.set_style_text_font(self.font_medium, 0)
         self.station_dropdown.get_list().set_style_text_font(self.font_medium, 0)
 
         # Back button
         back_button = lv.button(self.station_page)
         back_button.set_size(150, 50)
-        back_button.set_pos(100, 210)
+        back_button.set_pos(100, 250)
 
         back_label = lv.label(back_button)
         back_label.set_text("Back")
@@ -239,7 +243,7 @@ class SettingsPage:
         # Save button
         save_button = lv.button(self.station_page)
         save_button.set_size(150, 50)
-        save_button.set_pos(310, 210)
+        save_button.set_pos(310, 250)
 
         save_label = lv.label(save_button)
         save_label.set_text("Save")
@@ -259,7 +263,7 @@ class SettingsPage:
         self.save_label = save_label
         self.query = lv.textarea(self.station_page)
         self.query.set_one_line(True)
-        self.query.set_pos(30, 54)
+        self.query.set_pos(30, 64)
         self.query.set_size(510, 48)
         self.query.set_placeholder_text("Search stop")
         self.query.set_style_text_font(self.font_medium, 0)
@@ -267,12 +271,13 @@ class SettingsPage:
 
         self.keyboard = lv.keyboard(self.station_page)
         self.keyboard.set_size(540, 170)
-        self.keyboard.set_pos(20, 228)
+        self.keyboard.align(lv.ALIGN.BOTTOM_MID, 0, -12)
         self.keyboard.set_textarea(self.query)
+        self.keyboard.add_event_cb(self.close_station_page, lv.EVENT.CANCEL, None)
 
         self.journey_result = lv.label(self.station_page)
-        self.journey_result.set_pos(30, 94)
-        self.journey_result.set_width(510)
+        self.journey_result.set_pos(30, 104)
+        self.journey_result.set_width(525)
         self.journey_result.set_style_text_font(self.font_medium, 0)
         self.journey_result.set_text("")
         self.query.add_flag(lv.obj.FLAG.HIDDEN)
@@ -299,52 +304,41 @@ class SettingsPage:
 
     def open_journey(self, event):
         self.journey_step = "start"
-        self.station_title.set_pos(30, 5)
-        self.station_title.set_text("1. Choose starting stop")
-        self.save_label.set_text("Next")
-        self.back_button.set_pos(100, 169)
-        self.save_button.set_pos(310, 169)
-        self.query.remove_flag(lv.obj.FLAG.HIDDEN)
-        self.keyboard.remove_flag(lv.obj.FLAG.HIDDEN)
-        self.query.set_text("")
-        self.filter_stations(None)
         self.open_station_page(event)
 
     def open_station_page(self, event):
-        if self.journey_step is None:
-            # US3.2C: normal "Choose stop" for the departure board, with search
-            self.station_title.set_pos(30, 5)
+        # Prepare the controls here, rather than rebuilding them during Back.
+        self.journey_result.add_flag(lv.obj.FLAG.HIDDEN)
+        self.journey_result.set_text("")
+        self.station_title.set_pos(30, 5)
+        self.back_button.set_pos(100, 179)
+        self.save_button.set_pos(310, 179)
+        self.save_button.remove_flag(lv.obj.FLAG.HIDDEN)
+        self.station_dropdown.remove_flag(lv.obj.FLAG.HIDDEN)
+        self.query.remove_flag(lv.obj.FLAG.HIDDEN)
+        self.keyboard.set_textarea(self.query)
+        self.keyboard.remove_flag(lv.obj.FLAG.HIDDEN)
+        self.query.set_text("")
+        self.filter_stations(None)
+        if self.journey_step == "start":
+            self.station_title.set_pos(30, 10)
+            self.station_title.set_text("Choose starting stop")
+            self.save_label.set_text("Next")
+        else:
+            # US3.2C: search for the departure board's selected stop.
             self.station_title.set_text("Choose station")
             self.save_label.set_text("Save")
-            self.back_button.set_pos(100, 169)
-            self.save_button.set_pos(310, 169)
-            self.query.remove_flag(lv.obj.FLAG.HIDDEN)
-            self.keyboard.remove_flag(lv.obj.FLAG.HIDDEN)
-            self.query.set_text("")
-            self.filter_stations(None)
-            # Empty search shows all stops, so mark the saved one
             self.station_dropdown.set_selected(self.current_station_index())
         self.station_page.move_foreground()
         self.station_page.remove_flag(lv.obj.FLAG.HIDDEN)
 
     def close_station_page(self, event):
-        self.journey_step = None
-        self.query.add_flag(lv.obj.FLAG.HIDDEN)
-        self.keyboard.add_flag(lv.obj.FLAG.HIDDEN)
-        self.journey_result.add_flag(lv.obj.FLAG.HIDDEN)
-        self.journey_result.set_text("")
-        self.station_title.set_pos(30, 30)
-        self.station_title.set_text("Choose station")
-        self.back_button.set_pos(100, 210)
-        self.save_button.set_pos(310, 210)
-        self.save_button.remove_flag(lv.obj.FLAG.HIDDEN)
-        self.save_label.set_text("Save")
-        self.station_dropdown.remove_flag(lv.obj.FLAG.HIDDEN)
-        self.station_dropdown.set_options("\n".join(s["name"] for s in self.stations))
-        self.matches = self.stations
-        self.station_dropdown.set_selected(self.current_station_index())
-        self.station_page.scroll_to_y(0, lv.ANIM.OFF)
+        if self.station_page.has_flag(lv.obj.FLAG.HIDDEN):
+            return
         self.station_page.add_flag(lv.obj.FLAG.HIDDEN)
+        self.journey_step = None
+        self.keyboard.set_textarea(None)
+        self.station_dropdown.close()
 
     def filter_stations(self, event):
         query = stop_search_text(self.query.get_text())
@@ -381,8 +375,10 @@ class SettingsPage:
         self.keyboard.add_flag(lv.obj.FLAG.HIDDEN)
         self.station_dropdown.add_flag(lv.obj.FLAG.HIDDEN)
         self.save_button.add_flag(lv.obj.FLAG.HIDDEN)
-        self.back_button.set_pos(380, 10)
+        self.back_button.set_pos(380, 20)
         self.station_title.set_text("Journey result")
+        self.station_title.set_style_text_font(self.font_large, 0)
+        self.station_title.set_pos(40, 20)
         self.journey_result.set_text(result)
         self.journey_result.remove_flag(lv.obj.FLAG.HIDDEN)
 
